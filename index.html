@@ -3,14 +3,118 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <meta name="theme-color" content="#e4ebdf" />
+    <title>Кулинарная студия</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <header class="hero">
+      <div class="page hero__inner">
+        <div>
+          <h1>Кулинарная студия</h1>
+          <p>
+            Практические мастер-классы по выпечке, основным блюдам и десертам. Выберите занятие и
+            забронируйте до пяти мест.
+          </p>
+        </div>
+        <img
+          class="hero__photo"
+          src="/src/cooking.png"
+          width="736"
+          height="982"
+          alt="Тарелка пасты с тёртым сыром рядом с томатами и сковородой"
+        />
+      </div>
+    </header>
+    <main class="page">
+      <p id="storage-message" class="notice" role="status" hidden></p>
+      <div class="workspace">
+        <section id="catalog" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Мастер-классы</h2>
+          <div class="filters">
+            <label
+              >Поиск по названию <input id="query" type="search" placeholder="Например, фокачча"
+            /></label>
+            <label
+              >Категория
+              <select id="category">
+                <option value="">Все категории</option>
+                <option value="bread">Выпечка</option>
+                <option value="main">Основные блюда</option>
+                <option value="dessert">Десерты</option>
+              </select>
+            </label>
+            <button type="button" id="reset">Сбросить фильтры</button>
+          </div>
+          <p id="catalog-status" role="status"></p>
+          <button type="button" id="reload" hidden>Обновить данные</button>
+          <div class="catalog" id="cards" data-testid="catalog"></div>
+        </section>
+        <aside class="panel" aria-labelledby="booking-title">
+          <h2 id="booking-title">Бронирование</h2>
+          <div id="details" aria-live="polite"></div>
+          <form id="booking" data-testid="booking-form" novalidate>
+            <fieldset id="fields">
+              <legend>Данные заявки</legend>
+              <label
+                >Имя
+                <input
+                  name="name"
+                  autocomplete="name"
+                  required
+                  maxlength="60"
+                  aria-describedby="error-name"
+              /></label>
+              <small id="error-name" class="error"></small>
+              <label
+                >Email
+                <input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  maxlength="120"
+                  aria-describedby="error-email"
+              /></label>
+              <small id="error-email" class="error"></small>
+              <label
+                >Количество мест
+                <input
+                  name="quantity"
+                  inputmode="numeric"
+                  value="1"
+                  required
+                  aria-describedby="error-quantity"
+              /></label>
+              <small id="error-quantity" class="error"></small>
+              <label
+                >Комментарий
+                <textarea
+                  name="comment"
+                  maxlength="200"
+                  rows="3"
+                  aria-describedby="error-comment"
+                ></textarea>
+              </label>
+              <small id="error-comment" class="error"></small>
+              <div class="actions">
+                <button class="button" id="submit" type="submit">Забронировать</button>
+                <button type="button" id="save">Сохранить черновик</button>
+                <button type="button" id="clear">Очистить форму</button>
+              </div>
+            </fieldset>
+          </form>
+          <p id="form-message" role="status"></p>
+        </aside>
+      </div>
+      <section class="history" aria-labelledby="history-title">
+        <h2 id="history-title">История заявок</h2>
+        <p id="history-status" role="status"></p>
+        <ul id="bookings" data-testid="bookings"></ul>
+      </section>
     </main>
+    <footer class="page footer">
+      Учебный проект. Мастер-классы вымышлены, заявки видны всем пользователям.
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
