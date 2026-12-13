@@ -1,0 +1,64 @@
+name: Check and release
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+  image:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish and smoke-test the image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image" .
+          docker push "$image"
+          docker image rm "$image"
+          docker pull "$image"
+          docker run --rm -d --name studio -p 127.0.0.1:3005:3005 "$image"
+          trap 'docker stop studio' EXIT
+          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:3005/api/items
+  pages:
+    if: github.event_name == 'push'
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p .pages
+          cp docs/project.html .pages/index.html
+          if [ -d docs/screenshots ]; then cp -r docs/screenshots .pages/; fi
+          sed -i "s|__REPOSITORY__|$GITHUB_REPOSITORY|g; s|__VERSION__|$GITHUB_SHA|g" .pages/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .pages
+      - uses: actions/deploy-pages@v4
+        id: deploy

@@ -1,0 +1,9 @@
+services:
+  studio:
+    build: .
+    ports:
+      - '127.0.0.1:3005:3005'
+    volumes:
+      - studio-data:/data
+volumes:
+  studio-data:

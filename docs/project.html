@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Кулинарная студия — страница проекта</title>
+    <style>
+      body {
+        margin: 3rem auto;
+        max-width: 46rem;
+        padding: 0 1rem;
+        font: 1rem/1.6 system-ui;
+        background: #f9f4ec;
+        color: #33251f;
+      }
+      h1 {
+        font:
+          bold clamp(2.5rem, 8vw, 4rem) Georgia,
+          serif;
+      }
+      a {
+        color: #863c2e;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        margin-top: 1rem;
+        border: 1px solid #d8c6b5;
+        border-radius: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Учебный проект по веб-интерфейсам</p>
+      <h1>Кулинарная студия</h1>
+      <p>
+        Каталог кулинарной студии. Пользователи находят мастер-класс, бронируют места и могут
+        отменить заявку. Страница описывает проект. Для бронирования запустите приложение через
+        Docker.
+      </p>
+      <p>
+        <a href="https://github.com/__REPOSITORY__">Репозиторий</a> ·
+        <a href="https://github.com/__REPOSITORY__/commit/__VERSION__">Коммит выпуска</a> ·
+        <a href="https://github.com/__REPOSITORY__/pkgs/container/semester-1_final-project"
+          >Docker-образ</a
+        >
+      </p>
+      <h2>Запуск</h2>
+      <p>
+        В копии репозитория выполните <code>docker compose up --build</code> и откройте
+        <a href="http://localhost:3005">localhost:3005</a>.
+      </p>
+      <h2>Скриншоты</h2>
+      <img src="screenshots/studio-home.png" alt="Главная страница кулинарной студии" />
+      <img src="screenshots/studio-booking.png" alt="Каталог мастер-классов и форма бронирования" />
+      <p>
+        Фото в шапке сайта взято с
+        <a href="https://ru.pinterest.com/pin/21744010696510795/">Pinterest</a>.
+      </p>
+    </main>
+  </body>
+</html>
