@@ -35,9 +35,13 @@ jobs:
           docker push "$image"
           docker image rm "$image"
           docker pull "$image"
-          docker run --rm -d --name studio -p 127.0.0.1:3005:3005 "$image"
-          trap 'docker stop studio' EXIT
-          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:3005/api/items
+          docker run -d --name studio -p 127.0.0.1:3005:3005 "$image"
+          trap 'docker rm -f studio' EXIT
+          if ! curl --retry 10 --retry-all-errors --retry-max-time 30 --max-time 5 \
+            --fail http://127.0.0.1:3005/api/items; then
+            docker logs studio
+            exit 1
+          fi
   pages:
     if: github.event_name == 'push'
     needs: image
