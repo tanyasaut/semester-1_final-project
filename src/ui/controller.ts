@@ -27,6 +27,10 @@ function explain(error: unknown): string {
   return error instanceof Error ? error.message : 'Не удалось выполнить действие.'
 }
 
+function statusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
+
 export function mount(): void {
   const form = expectElement(required('booking'), HTMLFormElement)
   const query = expectElement(required('query'), HTMLInputElement)
@@ -91,11 +95,12 @@ export function mount(): void {
   function renderCatalog(): void {
     const search = query.value.trim().toLocaleLowerCase('ru')
     const visible =
-      items?.filter(
-        (item) =>
-          (!filter.value || item.category === filter.value) &&
-          item.title.toLocaleLowerCase('ru').includes(search),
-      ) ?? []
+  items?.filter(
+    (item) =>
+      (!filter.value || item.category === filter.value) &&
+      (item.title.toLocaleLowerCase('ru').includes(search) ||
+        item.description.toLocaleLowerCase('ru').includes(search)),
+  ) ?? []
     const visibleIds = new Set(visible.map((item) => item.id))
     for (const [id, card] of cardNodes) if (!visibleIds.has(id)) card.remove()
     for (const item of visible) {
@@ -119,7 +124,7 @@ export function mount(): void {
       ? 'В каталоге пока нет занятий.'
       : visible.length
         ? 'Найдено занятий: ' + visible.length
-        : 'Занятия не найдены. Можно сбросить фильтры.'
+        : 'Найдено занятий: 0. Можно сбросить фильтры.'
   }
 
   function renderBookings(): void {
@@ -132,7 +137,7 @@ export function mount(): void {
       const title = items?.find((item) => item.id === booking.itemId)?.title || booking.itemId
       const heading = document.createElement('strong')
       heading.textContent = title
-      const status = booking.status === 'active' ? 'Активна' : 'Отменена'
+      const status = statusLabel(booking.status)
       row.append(heading, paragraph(booking.name + ' · мест: ' + booking.quantity + ' · ' + status))
       if (booking.comment) row.append(paragraph(booking.comment))
       if (booking.status === 'active') {
@@ -204,7 +209,7 @@ export function mount(): void {
     }
   }
 
-  cards.addEventListener('studio-select', (event) => {
+  cards.addEventListener('defense-select', (event) => {
     if (!(event instanceof CustomEvent) || typeof event.detail !== 'string' || busy) return
     if (!items?.some((item) => item.id === event.detail)) return
     selected = event.detail
@@ -254,6 +259,7 @@ export function mount(): void {
 
   required('clear').addEventListener('click', () => {
     form.reset()
+    updateSelection();
     selected = ''
     clearErrors()
     updateSelection()
@@ -281,10 +287,10 @@ export function mount(): void {
       const messages = [
         [name, !validName(raw.name), 'Введите имя длиной от 2 до 60 символов.'],
         [email, !validEmail(raw.email), 'Введите адрес в формате name@example.ru.'],
-        [quantity, raw.quantity === undefined, 'Введите целое число от 1 до 5.'],
+        [quantity, raw.quantity === undefined, 'Введите целое число от 1 до 5.'], //до 4
         [
           comment,
-          typeof raw.comment !== 'string' || raw.comment.length > 200,
+          typeof raw.comment !== 'string' || raw.comment.length > 200, //100
           'Используйте до 200 символов.',
         ],
       ] satisfies [HTMLInputElement | HTMLTextAreaElement, boolean, string][]
@@ -302,6 +308,7 @@ export function mount(): void {
     try {
       synchronizeBooking(await createBooking(input))
       form.reset()
+      updateSelection();
       storage(clearDraft, 'Заявка сохранена, но удалить черновик не удалось.')
       const loaded = await refresh()
       formMessage.textContent = loaded
@@ -320,7 +327,7 @@ export function mount(): void {
     event.preventDefault()
     void submitBooking()
   })
-
+  // activeOnly.addEventListener('change', renderBookings)
   storage(() => {
     const saved = readFilters()
     query.value = saved.query

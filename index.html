@@ -86,15 +86,15 @@
                   aria-describedby="error-quantity"
               /></label>
               <small id="error-quantity" class="error"></small>
-              <label
-                >Комментарий
-                <textarea
-                  name="comment"
-                  maxlength="200"
-                  rows="3"
-                  aria-describedby="error-comment"
-                ></textarea>
-              </label>
+               <label>
+              Комментарий: <span id="comment-length">0</span> / 200
+              <textarea
+                name="comment"
+                maxlength="200"
+                rows="3"
+                aria-describedby="error-comment"
+              ></textarea>
+            </label>
               <small id="error-comment" class="error"></small>
               <div class="actions">
                 <button class="button" id="submit" type="submit">Забронировать</button>

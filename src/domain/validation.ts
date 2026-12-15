@@ -10,7 +10,7 @@ export function category(value: unknown): value is Item['category'] {
 }
 
 export function validName(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length >= 2 && value.trim().length <= 60
+  return typeof value === 'string' && value.trim().length >= 2 && value.trim().length <= 60 //3
 }
 
 export function validEmail(value: unknown): value is string {
@@ -37,7 +37,7 @@ export function bookingInput(value: unknown): BookingInput | null {
     !validEmail(email) ||
     !validQuantity(quantity) ||
     typeof comment !== 'string' ||
-    comment.length > 200
+    comment.length > 200 //100
   )
     return null
   return { itemId, name: name.trim(), email: email.trim(), quantity, comment }
