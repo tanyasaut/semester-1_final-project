@@ -8,7 +8,7 @@ export interface Draft {
   comment: string
 }
 
-const key = 'warm-table:draft'
+const key = 'warm-table:draft:defense'
 
 export function readDraft(): Draft | null {
   const raw = localStorage.getItem(key)

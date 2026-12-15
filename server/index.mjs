@@ -73,13 +73,22 @@ async function api(request, response, path) {
     } catch {
       return failure(response, 'INVALID_JSON')
     }
-    if (request.method === 'POST') {
+       if (request.method === 'POST') {
+      if (record(body) && Number.isInteger(body.quantity) && body.quantity > 3) {
+        return json(response, 400, {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Можно забронировать не более 3 мест.',
+          },
+        })
+      }
       input = bookingInput(body)
       if (!input) return failure(response, 'VALIDATION_ERROR')
     } else if (!record(body) || Object.keys(body).length !== 1 || body.status !== 'cancelled') {
       return failure(response, 'VALIDATION_ERROR')
     }
   }
+
 
   const operation = pending.then(async () => {
     const state = await read()
